@@ -7,7 +7,6 @@ import {
   Animated,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import ConfettiCannon from 'react-native-confetti-cannon';
 import { THEME } from '../constants/colors';
 
 interface Props {
@@ -27,7 +26,6 @@ function getStars(moves: number, colorCount: number): number {
 
 export default function WinModal({ visible, level, moves, onNext, onReplay }: Props) {
   const scaleAnim = useRef(new Animated.Value(0)).current;
-  const confettiRef = useRef<any>(null);
   const stars = getStars(moves, Math.min(3 + Math.floor(level / 5), 9));
 
   useEffect(() => {
@@ -39,10 +37,6 @@ export default function WinModal({ visible, level, moves, onNext, onReplay }: Pr
         friction: 7,
         useNativeDriver: true,
       }).start();
-
-      setTimeout(() => {
-        confettiRef.current?.start();
-      }, 200);
     }
   }, [visible]);
 
@@ -50,15 +44,6 @@ export default function WinModal({ visible, level, moves, onNext, onReplay }: Pr
 
   return (
     <View style={styles.overlay}>
-      <ConfettiCannon
-        ref={confettiRef}
-        count={120}
-        origin={{ x: 200, y: 0 }}
-        autoStart={false}
-        fadeOut
-        colors={['#FF4757', '#2ED573', '#1E90FF', '#FFA502', '#A855F7', '#FFD700']}
-      />
-
       <Animated.View style={[styles.card, { transform: [{ scale: scaleAnim }] }]}>
         <LinearGradient
           colors={['#1a1a3e', '#2d2b55']}
