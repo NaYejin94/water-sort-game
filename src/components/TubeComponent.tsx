@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { TUBE_CAPACITY } from '../game/logic';
-import { THEME } from '../constants/colors';
+import { TUBE_CAPACITY, THEME } from '../constants/colors';
 
 interface Props {
   tube: string[];
