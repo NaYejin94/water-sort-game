@@ -29,9 +29,10 @@ interface Props {
   onNextLevel: () => void;
   onShowAd: () => void;
   onSaveProgress: (level: number) => void;
+  onHome: () => void;
 }
 
-export default function GameScreen({ level, onNextLevel, onShowAd, onSaveProgress }: Props) {
+export default function GameScreen({ level, onNextLevel, onShowAd, onSaveProgress, onHome }: Props) {
   const [tubes, setTubes] = useState<Tube[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [moves, setMoves] = useState(0);
@@ -161,8 +162,11 @@ export default function GameScreen({ level, onNextLevel, onShowAd, onSaveProgres
         <StatusBar barStyle="light-content" />
 
         <View style={styles.header}>
+          <TouchableOpacity onPress={onHome} style={styles.homeBtn}>
+            <Text style={styles.homeBtnText}>🏠</Text>
+          </TouchableOpacity>
           <Text style={styles.level}>Level {level}</Text>
-          <Text style={styles.moves}>이동: {moves}</Text>
+          <Text style={styles.moves}>{moves}번</Text>
         </View>
 
         <View style={styles.gameArea}>
@@ -258,8 +262,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     paddingHorizontal: 16,
-    paddingBottom: 24,
-    paddingTop: 8,
+    paddingBottom: 36,
+    paddingTop: 12,
+    backgroundColor: 'rgba(0,0,0,0.2)',
   },
   btn: {
     backgroundColor: 'rgba(255,255,255,0.12)',
@@ -274,5 +279,11 @@ const styles = StyleSheet.create({
     color: THEME.text,
     fontSize: 13,
     fontWeight: '600',
+  },
+  homeBtn: {
+    padding: 4,
+  },
+  homeBtnText: {
+    fontSize: 22,
   },
 });

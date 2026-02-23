@@ -10,10 +10,13 @@ interface Props {
   onPress: () => void;
 }
 
+const TUBE_WIDTH = 54;
+const TUBE_HEIGHT = 180;
+const SLOT_HEIGHT = TUBE_HEIGHT / TUBE_CAPACITY;
+
 export default function TubeComponent({ tube, isSelected, onPress }: Props) {
   const liftAnim = useRef(new Animated.Value(0)).current;
   const glowAnim = useRef(new Animated.Value(0)).current;
-  const emptySlots = TUBE_CAPACITY - tube.length;
 
   useEffect(() => {
     Animated.spring(liftAnim, {
@@ -22,7 +25,6 @@ export default function TubeComponent({ tube, isSelected, onPress }: Props) {
       friction: 8,
       useNativeDriver: false,
     }).start();
-
     Animated.timing(glowAnim, {
       toValue: isSelected ? 1 : 0,
       duration: 200,
@@ -35,50 +37,47 @@ export default function TubeComponent({ tube, isSelected, onPress }: Props) {
     outputRange: [THEME.tubeBorder, THEME.selectedBorder],
   });
 
-  const shadowOpacity = glowAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 0.8],
-  });
-
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85}>
-      <Animated.View
-        style={[
-          styles.wrapper,
-          {
-            transform: [{ translateY: liftAnim }],
-            shadowOpacity,
-            shadowColor: '#FFD700',
-            shadowRadius: 12,
-            shadowOffset: { width: 0, height: 0 },
-            elevation: isSelected ? 10 : 2,
-          },
-        ]}
-      >
-        <Animated.View style={[styles.tube, { borderColor }]}>
-          {/* 빈 슬롯 */}
-          {Array.from({ length: emptySlots }).map((_, i) => (
-            <View key={`empty-${i}`} style={styles.slot} />
-          ))}
+      <Animated.View style={[styles.wrapper, { transform: [{ translateY: liftAnim }] }]}>
 
-          {/* 물 슬롯 */}
-          {[...tube].reverse().map((color, i) => (
-            <WaterSlot
-              key={`${tube.length - 1 - i}-${color}`}
-              color={color}
-              isTop={i === 0}
+        {/* 어항 목 부분 */}
+        <Animated.View style={[styles.neck, { borderColor }]} />
+
+        {/* 어항 몸통 */}
+        <Animated.View style={[styles.tank, { borderColor }]}>
+
+          {/* 물 채우기 (아래부터) */}
+          {tube.length > 0 && (
+            <View style={[styles.waterContainer, { height: SLOT_HEIGHT * tube.length }]}>
+              {[...tube].map((color, i) => (
+                <WaterSlot
+                  key={`${i}-${color}`}
+                  color={color}
+                  isTop={i === tube.length - 1}
+                />
+              ))}
+            </View>
+          )}
+
+          {/* 칸 구분선 */}
+          {[1, 2, 3].map(i => (
+            <View
+              key={`line-${i}`}
+              style={[styles.divider, { bottom: SLOT_HEIGHT * i }]}
             />
           ))}
 
-          {/* 유리 광택 효과 */}
+          {/* 유리 광택 */}
           <LinearGradient
-            colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.04)', 'transparent']}
+            colors={['rgba(255,255,255,0.15)', 'rgba(255,255,255,0.03)', 'transparent']}
             style={styles.shine}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             pointerEvents="none"
           />
         </Animated.View>
+
       </Animated.View>
     </TouchableOpacity>
   );
@@ -86,33 +85,20 @@ export default function TubeComponent({ tube, isSelected, onPress }: Props) {
 
 function WaterSlot({ color, isTop }: { color: string; isTop: boolean }) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(0.8)).current;
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 250,
-        useNativeDriver: false,
-      }),
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        tension: 120,
-        friction: 8,
-        useNativeDriver: false,
-      }),
-    ]).start();
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 250,
+      useNativeDriver: false,
+    }).start();
   }, []);
 
   return (
     <Animated.View
       style={[
-        styles.slot,
-        {
-          backgroundColor: color,
-          opacity: fadeAnim,
-          transform: [{ scaleX: scaleAnim }],
-        },
+        styles.waterSlot,
+        { backgroundColor: color, opacity: fadeAnim },
         isTop && styles.topWater,
       ]}
     />
@@ -122,32 +108,58 @@ function WaterSlot({ color, isTop }: { color: string; isTop: boolean }) {
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
-    margin: 7,
+    margin: 6,
   },
-  tube: {
-    width: 50,
-    height: 176,
-    borderRadius: 25,
+  neck: {
+    width: TUBE_WIDTH * 0.45,
+    height: 18,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+    borderWidth: 1.5,
+    borderBottomWidth: 0,
+    backgroundColor: THEME.tubeBackground,
+  },
+  tank: {
+    width: TUBE_WIDTH,
+    height: TUBE_HEIGHT,
+    borderRadius: 12,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
     borderWidth: 1.5,
     backgroundColor: THEME.tubeBackground,
     overflow: 'hidden',
     justifyContent: 'flex-end',
-    flexDirection: 'column',
   },
-  slot: {
-    flex: 1,
+  waterContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
+  },
+  waterSlot: {
+    height: SLOT_HEIGHT,
     width: '100%',
   },
   topWater: {
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+  },
+  divider: {
+    position: 'absolute',
+    left: 4,
+    right: 4,
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.08)',
   },
   shine: {
     position: 'absolute',
     top: 0,
     left: 0,
-    width: '38%',
+    width: '35%',
     height: '100%',
-    borderRadius: 25,
   },
 });

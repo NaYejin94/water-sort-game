@@ -42,6 +42,7 @@ export default function App() {
       onNextLevel={() => {}}
       onShowAd={handleShowAd}
       onSaveProgress={saveProgress}
+      onHome={() => setScreen('home')}
     />
   );
 }
