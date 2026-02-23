@@ -11,6 +11,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import TubeComponent from '../components/TubeComponent';
 import WinModal from '../components/WinModal';
+import { useRewardedAd } from '../hooks/useAds';
 import {
   Tube,
   generateLevel,
@@ -36,6 +37,10 @@ export default function GameScreen({ level, onNextLevel, onShowAd, onSaveProgres
   const [hints, setHints] = useState(3);
   const [winVisible, setWinVisible] = useState(false);
   const [initialTubes, setInitialTubes] = useState<Tube[]>([]);
+
+  const { showAd: showRewardedAd } = useRewardedAd(() => {
+    setHints(h => h + 3);
+  });
 
   useEffect(() => {
     initLevel();
@@ -100,7 +105,7 @@ export default function GameScreen({ level, onNextLevel, onShowAd, onSaveProgres
   function handleHint() {
     if (hints <= 0) {
       Alert.alert('힌트 없음', '광고를 보고 힌트를 충전하세요!', [
-        { text: '광고 보기', onPress: () => { onShowAd(); setHints(h => h + 3); } },
+        { text: '광고 보기', onPress: () => { showRewardedAd(); } },
         { text: '취소' },
       ]);
       return;
