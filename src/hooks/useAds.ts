@@ -14,7 +14,7 @@ const REAL_IDS = {
 };
 
 // 개발 중에는 테스트 ID 사용, 출시 시 false로 변경
-const IS_TEST = true;
+const IS_TEST = false;
 
 const INTERSTITIAL_ID = IS_TEST ? TestIds.INTERSTITIAL : REAL_IDS.interstitial;
 const REWARDED_ID = IS_TEST ? TestIds.REWARDED : REAL_IDS.rewarded;
