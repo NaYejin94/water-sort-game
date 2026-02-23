@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { View, TouchableOpacity, StyleSheet, Animated } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { TUBE_CAPACITY } from '../game/logic';
 import { THEME } from '../constants/colors';
 
@@ -11,32 +12,73 @@ interface Props {
 
 export default function TubeComponent({ tube, isSelected, onPress }: Props) {
   const liftAnim = useRef(new Animated.Value(0)).current;
+  const glowAnim = useRef(new Animated.Value(0)).current;
   const emptySlots = TUBE_CAPACITY - tube.length;
 
   useEffect(() => {
     Animated.spring(liftAnim, {
-      toValue: isSelected ? -12 : 0,
-      tension: 80,
+      toValue: isSelected ? -14 : 0,
+      tension: 100,
       friction: 8,
-      useNativeDriver: false, // 웹 호환
+      useNativeDriver: false,
+    }).start();
+
+    Animated.timing(glowAnim, {
+      toValue: isSelected ? 1 : 0,
+      duration: 200,
+      useNativeDriver: false,
     }).start();
   }, [isSelected]);
 
+  const borderColor = glowAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [THEME.tubeBorder, THEME.selectedBorder],
+  });
+
+  const shadowOpacity = glowAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 0.8],
+  });
+
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
-      <Animated.View style={[styles.wrapper, { transform: [{ translateY: liftAnim }] }]}>
-        <View style={[styles.tube, isSelected && styles.selected]}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85}>
+      <Animated.View
+        style={[
+          styles.wrapper,
+          {
+            transform: [{ translateY: liftAnim }],
+            shadowOpacity,
+            shadowColor: '#FFD700',
+            shadowRadius: 12,
+            shadowOffset: { width: 0, height: 0 },
+            elevation: isSelected ? 10 : 2,
+          },
+        ]}
+      >
+        <Animated.View style={[styles.tube, { borderColor }]}>
+          {/* 빈 슬롯 */}
           {Array.from({ length: emptySlots }).map((_, i) => (
             <View key={`empty-${i}`} style={styles.slot} />
           ))}
+
+          {/* 물 슬롯 */}
           {[...tube].reverse().map((color, i) => (
             <WaterSlot
-              key={`water-${tube.length - 1 - i}-${color}`}
+              key={`${tube.length - 1 - i}-${color}`}
               color={color}
               isTop={i === 0}
             />
           ))}
-        </View>
+
+          {/* 유리 광택 효과 */}
+          <LinearGradient
+            colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.04)', 'transparent']}
+            style={styles.shine}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            pointerEvents="none"
+          />
+        </Animated.View>
       </Animated.View>
     </TouchableOpacity>
   );
@@ -44,20 +86,33 @@ export default function TubeComponent({ tube, isSelected, onPress }: Props) {
 
 function WaterSlot({ color, isTop }: { color: string; isTop: boolean }) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(0.8)).current;
 
   useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 300,
-      useNativeDriver: false, // 웹 호환
-    }).start();
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 250,
+        useNativeDriver: false,
+      }),
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        tension: 120,
+        friction: 8,
+        useNativeDriver: false,
+      }),
+    ]).start();
   }, []);
 
   return (
     <Animated.View
       style={[
         styles.slot,
-        { backgroundColor: color, opacity: fadeAnim },
+        {
+          backgroundColor: color,
+          opacity: fadeAnim,
+          transform: [{ scaleX: scaleAnim }],
+        },
         isTop && styles.topWater,
       ]}
     />
@@ -67,32 +122,32 @@ function WaterSlot({ color, isTop }: { color: string; isTop: boolean }) {
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
-    margin: 6,
+    margin: 7,
   },
   tube: {
-    width: 48,
-    height: 170,
-    borderRadius: 24,
-    borderWidth: 2,
-    borderColor: THEME.tubeBorder,
+    width: 50,
+    height: 176,
+    borderRadius: 25,
+    borderWidth: 1.5,
     backgroundColor: THEME.tubeBackground,
     overflow: 'hidden',
     justifyContent: 'flex-end',
     flexDirection: 'column',
   },
-  selected: {
-    borderColor: THEME.selectedBorder,
-    borderWidth: 2.5,
-  },
   slot: {
     flex: 1,
     width: '100%',
   },
-  waterSlot: {
-    opacity: 0.92,
-  },
   topWater: {
-    borderTopLeftRadius: 4,
-    borderTopRightRadius: 4,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
+  },
+  shine: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '38%',
+    height: '100%',
+    borderRadius: 25,
   },
 });

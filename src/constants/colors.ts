@@ -14,12 +14,15 @@ export const WATER_COLORS = [
 export const TUBE_CAPACITY = 4;
 
 export const THEME = {
-  background: '#1a1a2e',
-  tubeBackground: 'rgba(255,255,255,0.08)',
-  tubeBorder: 'rgba(255,255,255,0.2)',
+  background: '#0f0c29',
+  gradientColors: ['#0f0c29', '#302b63', '#24243e'] as const,
+  tubeBackground: 'rgba(255,255,255,0.07)',
+  tubeBorder: 'rgba(255,255,255,0.18)',
+  tubeShine: 'rgba(255,255,255,0.25)',
   selectedBorder: '#FFD700',
+  selectedGlow: 'rgba(255,215,0,0.3)',
   text: '#FFFFFF',
-  subText: '#aaa',
-  button: '#2ED573',
+  subText: 'rgba(255,255,255,0.6)',
+  button: '#6C63FF',
   buttonText: '#fff',
 };

@@ -7,7 +7,9 @@ import {
   Alert,
   SafeAreaView,
   StatusBar,
+  Dimensions,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import TubeComponent from '../components/TubeComponent';
 import WinModal from '../components/WinModal';
@@ -154,6 +156,7 @@ export default function GameScreen({ level, onNextLevel, onShowAd, onSaveProgres
 
   return (
     <View style={styles.root}>
+      <LinearGradient colors={THEME.gradientColors} style={StyleSheet.absoluteFill} />
       <SafeAreaView style={styles.container}>
         <StatusBar barStyle="light-content" />
 
@@ -222,7 +225,6 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: THEME.background,
   },
   header: {
     flexDirection: 'row',
