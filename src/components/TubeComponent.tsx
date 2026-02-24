@@ -49,11 +49,11 @@ export default function TubeComponent({ tube, isSelected, onPress }: Props) {
           {/* 물 채우기 (아래부터) */}
           {tube.length > 0 && (
             <View style={[styles.waterContainer, { height: SLOT_HEIGHT * tube.length }]}>
-              {[...tube].map((color, i) => (
+              {[...tube].reverse().map((color, i) => (
                 <WaterSlot
                   key={`${i}-${color}`}
                   color={color}
-                  isTop={i === tube.length - 1}
+                  isTop={i === 0}
                 />
               ))}
             </View>
